@@ -10,10 +10,13 @@ height = 4.6054688
 [sub_resource type="BoxShape3D" id="BoxShape3D_m3wds"]
 size = Vector3(2.6916504, 1, 2.8618164)
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_ipiyd"]
+size = Vector3(4.179764, 1.5059814, 2.4311523)
+
 [node name="Enemy" type="CharacterBody3D" unique_id=1591749592]
 script = ExtResource("1_md0e3")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=818467730]
+[node name="NaveMesh" type="MeshInstance3D" parent="." unique_id=818467730]
 transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0, 0, 0)
 mesh = ExtResource("2_4ra3w")
 
@@ -21,13 +24,19 @@ mesh = ExtResource("2_4ra3w")
 transform = Transform3D(1, 0, 0, 0, -0.05059291, -0.99871933, 0, 0.99871933, -0.05059291, 0, 0.179999, 0.5330079)
 shape = SubResource("CapsuleShape3D_m3wds")
 
-[node name="Area3D" type="Area3D" parent="." unique_id=433202469]
+[node name="Hitbox" type="Area3D" parent="." unique_id=433202469]
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D" unique_id=1455670096]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hitbox" unique_id=1455670096]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.023803711, 0, 0.9309082)
 shape = SubResource("BoxShape3D_m3wds")
 
-[node name="Timer" type="Timer" parent="." unique_id=1889364179]
+[node name="ShootTimer" type="Timer" parent="." unique_id=1889364179]
 
-[node name="Marker3D" type="Marker3D" parent="." unique_id=622386487]
+[node name="Muzzle" type="Marker3D" parent="." unique_id=622386487]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)
+
+[node name="DodgeSensor" type="Area3D" parent="." unique_id=263717674]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="DodgeSensor" unique_id=467337153]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.14435577, 0.25299072, 3.7155762)
+shape = SubResource("BoxShape3D_ipiyd")
