@@ -36,6 +36,8 @@ var _active_center_index: int = 999999
 
 
 func _ready() -> void:
+	follow_target = get_parent().get_node("PlayerRig")
+	
 	_setup_noise()
 	_setup_terrain_material()
 	_create_chunk_pool()
