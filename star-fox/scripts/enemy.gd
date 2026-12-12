@@ -12,47 +12,51 @@ enum State { ENTRAR, ATIRAR, MORRER }
 
 @export_group("Movimentação e Física")
 @export var enter_speed: float = 25.0
-@export var combat_speed: float = 12.0
 @export var dodge_speed: float = 18.0
 @export var gravity: float = 28.0
-@export var target_z_offset: float = -35.0 # Distância à frente do jogador
+@export var min_flight_height: float = 8.0
+@export var forward_speed: float = 0.0 # Preenchido pelo Spawner se o jogador avançar no eixo -Z
 
 @export_group("Combate")
-@export var bullet_pool: ObjectPool # Opcional: pool de tiros do inimigo
+@export var bullet_pool: ObjectPool
 
 var current_state: State = State.ENTRAR
 var hp: int
 var target_position: Vector3
-var dodge_direction: float = 0.0
-var pool_ref: ObjectPool # Referência para devolver este inimigo à enemyPool
+var dodge_direction: Vector2 = Vector2.ZERO
+var pool_ref: ObjectPool
 
 @onready var hitbox: Area3D = $Hitbox
 @onready var body_collision: CollisionShape3D = $CollisionShape3D
 @onready var hitbox_collision: CollisionShape3D = $Hitbox/CollisionShape3D
+@onready var dodge_sensor: Area3D = $DodgeSensor
 @onready var shoot_timer: Timer = $ShootTimer
 @onready var muzzle: Marker3D = $Muzzle
 
 
 func _ready() -> void:
+	if get_parent() is ObjectPool:
+		pool_ref = get_parent()
+
 	hitbox.area_entered.connect(_on_hitbox_area_entered)
 	hitbox.body_entered.connect(_on_hitbox_body_entered)
+	dodge_sensor.area_entered.connect(_on_dodge_sensor_area_entered)
+	dodge_sensor.area_exited.connect(_on_dodge_sensor_area_exited)
 	shoot_timer.timeout.connect(_on_shoot_timer_timeout)
 
 
-# Chamado automaticamente pela ObjectPool ao ativar o inimigo
 func on_spawn() -> void:
 	hp = max_hp
 	velocity = Vector3.ZERO
 	rotation = Vector3.ZERO
-	dodge_direction = 0.0
+	dodge_direction = Vector2.ZERO
 	current_state = State.ENTRAR
-	
+
 	body_collision.set_deferred("disabled", false)
 	hitbox_collision.set_deferred("disabled", false)
 	shoot_timer.stop()
 
 
-# Chamado automaticamente pela ObjectPool ao desativar o inimigo
 func on_despawn() -> void:
 	shoot_timer.stop()
 	body_collision.set_deferred("disabled", true)
@@ -72,52 +76,76 @@ func _physics_process(delta: float) -> void:
 	_check_body_collisions()
 
 
-# --- ESTADOS DA MÁQUINA DE ESTADOS ---
+# --- MÁQUINA DE ESTADOS ---
 
 func _process_enter(delta: float) -> void:
-	# Move-se em direção à posição alvo na arena
+	# Se o jogador avança no cenário, o alvo acompanha o eixo Z
+	target_position.z -= forward_speed * delta
+
 	var dir := (target_position - global_position)
 	if dir.length() > 1.5:
 		velocity = dir.normalized() * enter_speed
 	else:
-		velocity = Vector3.ZERO
+		velocity = Vector3(0.0, 0.0, -forward_speed)
 		current_state = State.ATIRAR
 		shoot_timer.start()
 
 
 func _process_shoot(delta: float) -> void:
-	# Movimentação lateral simples (pode ser acionada pela detecção de tiro para desviar)
-	velocity.x = lerpf(velocity.x, dodge_direction * dodge_speed, 5.0 * delta)
-	velocity.y = sin(Time.get_ticks_msec() * 0.004) * 2.0 # Leve flutuação no ar
-	velocity.z = 0.0
+	velocity.x = lerpf(velocity.x, dodge_direction.x * dodge_speed, 5.0 * delta)
+
+	var hover_y := sin(Time.get_ticks_msec() * 0.004) * 2.0
+	velocity.y = lerpf(velocity.y, (dodge_direction.y * dodge_speed) + hover_y, 5.0 * delta)
+	velocity.z = -forward_speed
 
 
 func _process_die(delta: float) -> void:
-	# Aplica gravidade para despencar no chão e gira a nave
 	velocity.y -= gravity * delta
 	rotate_z(4.0 * delta)
 	rotate_x(2.5 * delta)
 
-	# Se encostou no chão (terreno) ou caiu demais, retorna para a pool
 	if is_on_floor() or global_position.y < -50.0:
 		_return_to_pool()
 
 
+# --- IA: SENSOR DE DESVIO ---
+
+func _on_dodge_sensor_area_entered(area: Area3D) -> void:
+	if current_state != State.ATIRAR or not area.is_in_group("player_bullet"):
+		return
+
+	var local_pos := to_local(area.global_position)
+	var dir_x := -1.0 if local_pos.x >= 0.0 else 1.0
+	var dir_y := -1.0 if local_pos.y >= 0.0 else 1.0
+
+	if global_position.y < min_flight_height and dir_y < 0.0:
+		dir_y = 1.0
+
+	dodge_direction = Vector2(dir_x, dir_y).normalized()
+
+
+func _on_dodge_sensor_area_exited(area: Area3D) -> void:
+	if area.is_in_group("player_bullet"):
+		dodge_direction = Vector2.ZERO
+
+
 # --- COLISÕES, DANO E PONTOS ---
 
-# 1. Tiro do jogador acertando o inimigo (via Area3D)
 func _on_hitbox_area_entered(area: Area3D) -> void:
 	if current_state == State.MORRER:
 		return
 
 	if area.is_in_group("player_bullet"):
-		# Devolve o tiro para a pool do jogador (ou esconde se o dono cuidar disso)
-		if area.has_method("despawn"):
+		# Tenta devolver o projétil para a ObjectPool do jogador
+		var bullet_parent := area.get_parent()
+		if bullet_parent is ObjectPool:
+			bullet_parent.return_to_pool(area)
+		elif area.has_method("despawn"):
 			area.despawn()
+
 		take_damage(1)
 
 
-# 2. Nave do jogador encostando na hitbox do inimigo
 func _on_hitbox_body_entered(body: Node3D) -> void:
 	if current_state == State.MORRER:
 		return
@@ -125,10 +153,9 @@ func _on_hitbox_body_entered(body: Node3D) -> void:
 	if body.is_in_group("player"):
 		if body.has_method("take_damage"):
 			body.take_damage(contact_damage)
-		die(false) # Morre sem dar pontos (ou mude para true se preferir)
+		die(false)
 
 
-# 3. Colisão física direta do CharacterBody3D (ex.: bater na nave ou no chão)
 func _check_body_collisions() -> void:
 	for i in get_slide_collision_count():
 		var collision := get_slide_collision(i)
@@ -151,11 +178,10 @@ func take_damage(amount: int) -> void:
 func die(give_points: bool = true) -> void:
 	current_state = State.MORRER
 	shoot_timer.stop()
-	hitbox_collision.set_deferred("disabled", true) # Evita tomar mais tiros enquanto cai
-	
-	# Impulso inicial para trás/cima antes de despencar
+	hitbox_collision.set_deferred("disabled", true)
+
 	velocity = Vector3(randf_range(-5.0, 5.0), 6.0, -8.0)
-	
+
 	if give_points:
 		enemy_died.emit(points_value)
 
