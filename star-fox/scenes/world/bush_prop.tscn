@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/bush_prop.gd" id="1_bush"]
+
+[node name="BushProp" type="Node3D"]
+script = ExtResource("1_bush")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]

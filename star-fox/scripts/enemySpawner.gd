@@ -15,6 +15,7 @@ signal score_changed(total_score: int)
 @export var combat_distance_z: float = 40.0 
 @export var entry_offset_z: float = 35.0    
 @export var player_forward_speed: float = 0.0 
+@export var despawn_behind_distance: float = 15.0
 
 var total_score: int = 0
 
@@ -23,6 +24,16 @@ var total_score: int = 0
 
 func _ready() -> void:
 	spawn_timer.timeout.connect(_on_spawn_timer_timeout)
+
+
+func _process(_delta: float) -> void:
+	if not enemy_pool or not player:
+		return
+
+	var cutoff_z := player.global_position.z + despawn_behind_distance
+	for child in enemy_pool.get_children():
+		if child is Node3D and child.visible and child.global_position.z > cutoff_z:
+			enemy_pool.return_to_pool(child)
 
 
 func _on_spawn_timer_timeout() -> void:

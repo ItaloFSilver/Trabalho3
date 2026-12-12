@@ -8,7 +8,7 @@ radius = 0.86816406
 height = 4.6054688
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_m3wds"]
-size = Vector3(2.6916504, 1, 2.8618164)
+size = Vector3(4.8, 1.4, 4.2)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ipiyd"]
 size = Vector3(4.179764, 1.5059814, 2.4311523)

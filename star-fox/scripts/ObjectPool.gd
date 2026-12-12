@@ -9,12 +9,18 @@ var available: int = 0
 
 
 func _ready() -> void:
+	if not object_scene:
+		push_warning("ObjectPool '%s' sem object_scene atribuída." % name)
+		return
+
 	objects.resize(pool_size)
 	for i in range(pool_size):
 		var obj := object_scene.instantiate() as Node3D
 		obj.process_mode = Node.PROCESS_MODE_DISABLED
 		obj.hide()
 		add_child(obj)
+		if obj.has_method("on_despawn"):
+			obj.on_despawn()
 		objects[i] = obj
 	available = pool_size
 
@@ -40,6 +46,11 @@ func get_from_pool() -> Node3D:
 func return_to_pool(obj: Node3D) -> void:
 	if not obj or available >= pool_size:
 		return
+
+	# Evita inserir o mesmo nó duas vezes caso colisões/sinais disparem no mesmo frame
+	for i in range(available):
+		if objects[i] == obj:
+			return
 
 	if obj.has_method("on_despawn"):
 		obj.on_despawn()

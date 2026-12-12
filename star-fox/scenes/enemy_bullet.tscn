@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemy_bullet.gd" id="1_bullet"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_enemy_laser"]
+albedo_color = Color(1, 0.28, 0.12, 1)
+emission_enabled = true
+emission = Color(1, 0.25, 0.08, 1)
+emission_energy_multiplier = 2.8
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_enemy_laser"]
+material = SubResource("StandardMaterial3D_enemy_laser")
+radius = 0.18
+height = 1.8
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_enemy_laser"]
+radius = 0.45
+
+[node name="EnemyBullet" type="Area3D"]
+collision_layer = 8
+collision_mask = 17
+script = ExtResource("1_bullet")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
+mesh = SubResource("CapsuleMesh_enemy_laser")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape3D_enemy_laser")

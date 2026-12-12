@@ -35,6 +35,7 @@ var pool_ref: ObjectPool
 
 
 func _ready() -> void:
+	add_to_group("enemy")
 	if get_parent() is ObjectPool:
 		pool_ref = get_parent()
 
@@ -144,9 +145,26 @@ func _on_hitbox_area_entered(area: Area3D) -> void:
 			area.despawn()
 
 		take_damage(1)
+	elif area.is_in_group("obstacle_hitbox"):
+		var obstacle := area.get_parent()
+		if obstacle and obstacle.has_method("topple"):
+			obstacle.topple(obstacle.global_position - global_position)
+		die(false)
 
 
 func _on_hitbox_body_entered(body: Node3D) -> void:
+	_handle_body_collision(body)
+
+
+func _check_body_collisions() -> void:
+	for i in get_slide_collision_count():
+		var collision := get_slide_collision(i)
+		var collider := collision.get_collider()
+		if collider is Node3D:
+			_handle_body_collision(collider)
+
+
+func _handle_body_collision(body: Node3D) -> void:
 	if current_state == State.MORRER:
 		return
 
@@ -154,16 +172,10 @@ func _on_hitbox_body_entered(body: Node3D) -> void:
 		if body.has_method("take_damage"):
 			body.take_damage(contact_damage)
 		die(false)
-
-
-func _check_body_collisions() -> void:
-	for i in get_slide_collision_count():
-		var collision := get_slide_collision(i)
-		var collider := collision.get_collider()
-		if collider and collider.is_in_group("player") and current_state != State.MORRER:
-			if collider.has_method("take_damage"):
-				collider.take_damage(contact_damage)
-			die(false)
+	elif body.is_in_group("obstacles"):
+		if body.has_method("topple"):
+			body.topple(body.global_position - global_position)
+		die(false)
 
 
 func take_damage(amount: int) -> void:

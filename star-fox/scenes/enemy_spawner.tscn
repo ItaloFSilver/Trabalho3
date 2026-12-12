@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemySpawner.gd" id="1_spawner"]
+
+[node name="EnemySpawner" type="Node3D"]
+script = ExtResource("1_spawner")
+
+[node name="SpawnTimer" type="Timer" parent="."]
+wait_time = 2.5
+autostart = true
