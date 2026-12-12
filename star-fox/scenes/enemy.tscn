@@ -1,0 +1,33 @@
+[gd_scene format=3 uid="uid://b8ra0wgrgyq77"]
+
+[ext_resource type="Script" uid="uid://bbspitgfuhci2" path="res://scripts/enemy.gd" id="1_md0e3"]
+[ext_resource type="ArrayMesh" uid="uid://b1muhyqtitb1r" path="res://assets/ships/Spaceship3.obj" id="2_4ra3w"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_m3wds"]
+radius = 0.86816406
+height = 4.6054688
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_m3wds"]
+size = Vector3(2.6916504, 1, 2.8618164)
+
+[node name="Enemy" type="CharacterBody3D" unique_id=1591749592]
+script = ExtResource("1_md0e3")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=818467730]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0, 0, 0)
+mesh = ExtResource("2_4ra3w")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1172955637]
+transform = Transform3D(1, 0, 0, 0, -0.05059291, -0.99871933, 0, 0.99871933, -0.05059291, 0, 0.179999, 0.5330079)
+shape = SubResource("CapsuleShape3D_m3wds")
+
+[node name="Area3D" type="Area3D" parent="." unique_id=433202469]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D" unique_id=1455670096]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.023803711, 0, 0.9309082)
+shape = SubResource("BoxShape3D_m3wds")
+
+[node name="Timer" type="Timer" parent="." unique_id=1889364179]
+
+[node name="Marker3D" type="Marker3D" parent="." unique_id=622386487]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)
