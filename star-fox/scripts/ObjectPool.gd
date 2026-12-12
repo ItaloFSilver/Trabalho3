@@ -1,44 +1,50 @@
 class_name ObjectPool
 extends Node
-			
-@export var object_scene: PackedScene
-@export var pool_size: int
 
-var objects: Array[Node2D]
-var available: int
+@export var object_scene: PackedScene
+@export var pool_size: int = 10
+
+var objects: Array[Node3D] = []
+var available: int = 0
 
 
 func _ready() -> void:
 	objects.resize(pool_size)
 	for i in range(pool_size):
-		objects[i] = object_scene.instantiate()
-		objects[i].process_mode = Node.PROCESS_MODE_DISABLED
-		objects[i].hide()
-		add_child(objects[i])
+		var obj := object_scene.instantiate() as Node3D
+		obj.process_mode = Node.PROCESS_MODE_DISABLED
+		obj.hide()
+		add_child(obj)
+		objects[i] = obj
 	available = pool_size
 
 
-func get_from_pool() -> Node2D:
-	var obj = objects[0]
-	
+func get_from_pool() -> Node3D:
+	if available <= 0:
+		return null
+
+	var obj := objects[0]
 	available -= 1
 	objects[0] = objects[available]
 	objects[available] = null
-	
+
 	if obj:
 		obj.show()
-		obj.process_mode = Node.PROCESS_MODE_ALWAYS
-	
+		obj.process_mode = Node.PROCESS_MODE_INHERIT
+		if obj.has_method("on_spawn"):
+			obj.on_spawn()
+
 	return obj
 
 
-func return_to_pool(obj: Node2D) -> void:
+func return_to_pool(obj: Node3D) -> void:
+	if not obj or available >= pool_size:
+		return
+
+	if obj.has_method("on_despawn"):
+		obj.on_despawn()
+
 	obj.process_mode = Node.PROCESS_MODE_DISABLED
 	obj.hide()
 	objects[available] = obj
 	available += 1
-			
-
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
-	pass
