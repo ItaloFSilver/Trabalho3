@@ -1,20 +1,20 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://chqnwxouv2cti"]
 
-[ext_resource type="Script" path="res://scripts/world/world_manager.gd" id="1_world_mgr"]
-[ext_resource type="Script" path="res://scripts/ObjectPool.gd" id="2_pool"]
+[ext_resource type="Script" uid="uid://ci6x522br11g7" path="res://scripts/world/world_manager.gd" id="1_world_mgr"]
+[ext_resource type="Script" uid="uid://c6smnbwhxymhq" path="res://scripts/ObjectPool.gd" id="2_pool"]
 [ext_resource type="PackedScene" path="res://scenes/world/destructible_tree.tscn" id="3_tree_scene"]
 [ext_resource type="PackedScene" path="res://scenes/world/rock_prop.tscn" id="4_rock_scene"]
-[ext_resource type="Script" path="res://scripts/world/world_preview_rig.gd" id="5_rig"]
+[ext_resource type="Script" uid="uid://dy16400mfjm0g" path="res://scripts/world/world_preview_rig.gd" id="5_rig"]
 [ext_resource type="PackedScene" path="res://scenes/world/bush_prop.tscn" id="6_bush_scene"]
-[ext_resource type="PackedScene" path="res://scenes/enemy.tscn" id="7_enemy_scene"]
+[ext_resource type="PackedScene" uid="uid://b8ra0wgrgyq77" path="res://scenes/enemy.tscn" id="7_enemy_scene"]
 [ext_resource type="PackedScene" path="res://scenes/enemy_bullet.tscn" id="8_enemy_bullet_scene"]
 [ext_resource type="PackedScene" path="res://scenes/enemy_spawner.tscn" id="9_enemy_spawner"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_main"]
-sky_top_color = Color(0.24, 0.50, 0.85, 1)
-sky_horizon_color = Color(0.68, 0.80, 0.92, 1)
+sky_top_color = Color(0.24, 0.5, 0.85, 1)
+sky_horizon_color = Color(0.68, 0.8, 0.92, 1)
 ground_bottom_color = Color(0.16, 0.28, 0.14, 1)
-ground_horizon_color = Color(0.68, 0.80, 0.92, 1)
+ground_horizon_color = Color(0.68, 0.8, 0.92, 1)
 
 [sub_resource type="Sky" id="Sky_main"]
 sky_material = SubResource("ProceduralSkyMaterial_main")
@@ -25,66 +25,65 @@ sky = SubResource("Sky_main")
 ambient_light_source = 3
 fog_enabled = true
 fog_mode = 1
-fog_light_color = Color(0.68, 0.80, 0.92, 1)
+fog_light_color = Color(0.68, 0.8, 0.92, 1)
 fog_density = 1.0
-fog_depth_curve = 1.0
 fog_depth_begin = 105.0
 fog_depth_end = 195.0
 
-[node name="Main" type="Node3D"]
+[node name="Main" type="Node3D" unique_id=731353114]
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=710264961]
 environment = SubResource("Environment_main")
 
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=2137604196]
 transform = Transform3D(0.8660254, -0.35355338, 0.35355338, 0, 0.70710677, 0.70710677, -0.5, -0.6123724, 0.6123724, 0, 40, 0)
 light_energy = 1.15
 shadow_enabled = true
 directional_shadow_max_distance = 160.0
 
-[node name="WorldPreviewRig" type="Node3D" parent="." node_paths=PackedStringArray("world_manager")]
+[node name="WorldPreviewRig" type="Node3D" parent="." unique_id=1114046154 node_paths=PackedStringArray("world_manager")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14, 0)
 script = ExtResource("5_rig")
 world_manager = NodePath("../WorldManager")
 
-[node name="Camera3D" type="Camera3D" parent="WorldPreviewRig"]
+[node name="Camera3D" type="Camera3D" parent="WorldPreviewRig" unique_id=69547432]
 transform = Transform3D(1, 0, 0, 0, 0.9659258, 0.25881904, 0, -0.25881904, 0.9659258, 0, 0, 0)
 fov = 70.0
 far = 200.0
 
-[node name="WorldManager" type="Node3D" parent="." node_paths=PackedStringArray("follow_target", "tree_pool", "rock_pool", "bush_pool")]
+[node name="WorldManager" type="Node3D" parent="." unique_id=1981940521 node_paths=PackedStringArray("follow_target", "tree_pool", "rock_pool", "bush_pool")]
 script = ExtResource("1_world_mgr")
 follow_target = NodePath("../WorldPreviewRig")
 tree_pool = NodePath("TreePool")
 rock_pool = NodePath("RockPool")
 bush_pool = NodePath("BushPool")
 
-[node name="TreePool" type="Node" parent="WorldManager"]
+[node name="TreePool" type="Node" parent="WorldManager" unique_id=536280902]
 script = ExtResource("2_pool")
 object_scene = ExtResource("3_tree_scene")
 pool_size = 120
 
-[node name="RockPool" type="Node" parent="WorldManager"]
+[node name="RockPool" type="Node" parent="WorldManager" unique_id=1708990602]
 script = ExtResource("2_pool")
 object_scene = ExtResource("4_rock_scene")
 pool_size = 26
 
-[node name="BushPool" type="Node" parent="WorldManager"]
+[node name="BushPool" type="Node" parent="WorldManager" unique_id=875076906]
 script = ExtResource("2_pool")
 object_scene = ExtResource("6_bush_scene")
 pool_size = 110
 
-[node name="EnemyPool" type="Node" parent="."]
+[node name="EnemyPool" type="Node" parent="." unique_id=1342097751]
 script = ExtResource("2_pool")
 object_scene = ExtResource("7_enemy_scene")
 pool_size = 8
 
-[node name="EnemyBulletPool" type="Node" parent="."]
+[node name="EnemyBulletPool" type="Node" parent="." unique_id=1214106832]
 script = ExtResource("2_pool")
 object_scene = ExtResource("8_enemy_bullet_scene")
 pool_size = 40
 
-[node name="EnemySpawner" parent="." node_paths=PackedStringArray("enemy_pool", "enemy_bullet_pool", "player") instance=ExtResource("9_enemy_spawner")]
+[node name="EnemySpawner" parent="." unique_id=1505793013 node_paths=PackedStringArray("enemy_pool", "enemy_bullet_pool", "player") instance=ExtResource("9_enemy_spawner")]
 enemy_pool = NodePath("../EnemyPool")
 enemy_bullet_pool = NodePath("../EnemyBulletPool")
 player = NodePath("../WorldPreviewRig")

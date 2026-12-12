@@ -53,8 +53,8 @@ func on_spawn() -> void:
 	dodge_direction = Vector2.ZERO
 	current_state = State.ENTRAR
 
-	body_collision.set_deferred("disabled", false)
-	hitbox_collision.set_deferred("disabled", false)
+	body_collision.disabled = false
+	hitbox_collision.disabled = false
 	shoot_timer.stop()
 
 
@@ -65,6 +65,9 @@ func on_despawn() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if not is_inside_tree() or not visible or body_collision.disabled:
+		return
+
 	match current_state:
 		State.ENTRAR:
 			_process_enter(delta)
@@ -72,6 +75,9 @@ func _physics_process(delta: float) -> void:
 			_process_shoot(delta)
 		State.MORRER:
 			_process_die(delta)
+
+	if not visible or process_mode == Node.PROCESS_MODE_DISABLED:
+		return
 
 	move_and_slide()
 	_check_body_collisions()
