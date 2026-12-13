@@ -11,6 +11,9 @@ var _player: Node
 var _health_label: Label
 var _health_bar: ProgressBar
 var _health_fill: StyleBoxFlat
+var _roll_box: Control
+var _roll_bar: ProgressBar
+var _roll_fill: StyleBoxFlat
 var _ammo_box: Control
 var _ammo_bar: ProgressBar
 var _score_label: Label
@@ -41,7 +44,13 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if _ammo_box.visible and is_instance_valid(_player):
+	if not is_instance_valid(_player):
+		return
+	if _roll_box.visible and _player.has_method("get_barrel_roll_charge"):
+		var charge: float = _player.get_barrel_roll_charge()
+		_roll_bar.value = charge
+		_roll_fill.bg_color = Color(0.22, 0.74, 1.0) if charge >= 1.0 else Color(0.16, 0.45, 0.82)
+	if _ammo_box.visible:
 		_ammo_bar.value = _player.get("current_ammo")
 
 
@@ -54,6 +63,8 @@ func _connect_gameplay() -> void:
 			_player.connect("took_damage", Game.take_damage)
 		else:
 			push_warning("HUD: a nave não tem o sinal took_damage.")
+		if _player.has_method("get_barrel_roll_charge"):
+			_roll_box.show()
 		if "current_ammo" in _player and "max_ammo" in _player:
 			_ammo_bar.max_value = _player.get("max_ammo")
 			_ammo_box.show()
@@ -103,6 +114,20 @@ func _build_hud() -> void:
 	_health_fill = StyleBoxFlat.new()
 	_health_bar = _make_bar(_health_fill)
 	left.add_child(_health_bar)
+
+	_roll_box = VBoxContainer.new()
+	_roll_box.add_theme_constant_override("separation", 3)
+	_roll_box.hide()
+	left.add_child(_roll_box)
+	_roll_box.add_child(UIKit.make_label("BARREL ROLL [Q/E]", 15, Color(0.65, 0.88, 1.0)))
+	_roll_fill = StyleBoxFlat.new()
+	_roll_fill.bg_color = Color(0.22, 0.74, 1.0)
+	_roll_bar = _make_bar(_roll_fill)
+	_roll_bar.max_value = 1.0
+	_roll_bar.step = 0.001
+	_roll_bar.value = 1.0
+	_roll_bar.custom_minimum_size = Vector2(300, 12)
+	_roll_box.add_child(_roll_bar)
 
 	_ammo_box = VBoxContainer.new()
 	_ammo_box.hide()

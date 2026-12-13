@@ -76,6 +76,14 @@ func is_deflecting_bullets() -> bool:
 	return is_barrel_rolling
 
 
+func get_barrel_roll_charge() -> float:
+	if is_barrel_rolling:
+		return 0.0
+	if barrel_roll_cooldown <= 0.0 or _roll_cooldown_timer <= 0.0:
+		return 1.0
+	return clampf(1.0 - (_roll_cooldown_timer / barrel_roll_cooldown), 0.0, 1.0)
+
+
 func _handle_movement(delta: float) -> void:
 	var input_dir := Input.get_vector("move_left", "move_right", "move_down", "move_up")
 	
