@@ -13,13 +13,22 @@ static func make_label(text: String, font_size: int = 24, color: Color = Color.W
 	return label
 
 
+static func _play_click() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null:
+		return
+	var sfx := tree.root.get_node_or_null("Sfx")
+	if sfx:
+		sfx.play("click")
+
+
 static func make_button(text: String, on_pressed: Callable, font_size: int = 28) -> Button:
 	var button := Button.new()
 	button.text = text
 	button.custom_minimum_size = Vector2(320, 60)
 	button.add_theme_font_size_override("font_size", font_size)
 	var handler := func() -> void:
-		Sfx.play("click")
+		_play_click()
 		on_pressed.call()
 	button.pressed.connect(handler)
 	return button
