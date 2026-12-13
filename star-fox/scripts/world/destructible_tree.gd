@@ -25,11 +25,17 @@ static var _dead_bark_material: StandardMaterial3D
 static var _leaves_material: StandardMaterial3D
 static var _pine_material: StandardMaterial3D
 
-@export var fall_impulse: float = 14.0
-@export var fall_torque: float = 28.0
+# Velocidade (m/s) dada ao topo do tronco ao ser atingida: faz a árvore
+# girar sobre o pé. É multiplicada pela massa, então não depende dela.
+@export var fall_impulse: float = 5.0
+# Torque extra opcional (0 = só o impulso no topo)
+@export var fall_torque: float = 0.0
+# Altura do centro de massa em fração da altura da árvore
+@export_range(0.1, 0.9) var center_of_mass_ratio: float = 0.4
 @export var contact_damage: int = 15
 
 var is_falling: bool = false
+var _top_height: float = 8.0 # Altura do topo do tronco (calculada pelo mesh)
 
 @onready var mesh_instance: MeshInstance3D = $MeshInstance3D
 @onready var body_collision: CollisionShape3D = $CollisionShape3D
@@ -43,6 +49,7 @@ func _ready() -> void:
 	_ensure_shared_resources()
 	freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
 	freeze = true
+	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
 
 	if body_collision.shape:
 		body_collision.shape = body_collision.shape.duplicate()
@@ -113,8 +120,11 @@ func topple(impact_direction: Vector3 = Vector3.FORWARD) -> void:
 func _apply_fall_forces(push: Vector3, torque_axis: Vector3) -> void:
 	if freeze:
 		return
-	apply_central_impulse(push * fall_impulse + Vector3.UP * 2.5)
-	apply_torque_impulse(torque_axis * fall_torque)
+	# Só horizontal e no topo do tronco: a árvore tomba como uma alavanca,
+	# sem pular nem deslizar. A gravidade faz o resto.
+	apply_impulse(push * fall_impulse * mass, Vector3.UP * _top_height)
+	if fall_torque > 0.0:
+		apply_torque_impulse(torque_axis * fall_torque)
 
 
 func _on_hitbox_area_entered(area: Area3D) -> void:
@@ -160,11 +170,19 @@ func _fit_colliders_to_mesh(mesh: Mesh, s: float) -> void:
 	)
 	var center_y := (aabb.position.y + aabb.size.y * 0.5) * s
 
+	var base_y := aabb.position.y * s
+	_top_height = base_y + full_height
+	center_of_mass = Vector3(0.0, base_y + full_height * center_of_mass_ratio, 0.0)
+
 	var body_shape := body_collision.shape as CylinderShape3D
 	if body_shape:
-		body_shape.height = full_height * 0.95
-		body_shape.radius = clampf(max_extent * 0.35 * s, 0.7, 1.8)
-		body_collision.position.y = center_y
+		# Raio do tronco (não da copa): base estreita tomba com facilidade
+		body_shape.radius = clampf(max_extent * 0.15 * s, 0.4, 0.8)
+		# A base do colisor fica um pouco acima do chão para não nascer
+		# enterrada em terreno inclinado (o que fazia a árvore pular).
+		var lift := 0.3
+		body_shape.height = maxf(full_height * 0.95 - lift, 1.0)
+		body_collision.position.y = base_y + lift + body_shape.height * 0.5
 
 	var hit_shape := hitbox_collision.shape as CylinderShape3D
 	if hit_shape:

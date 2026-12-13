@@ -55,7 +55,18 @@ func return_to_pool(obj: Node3D) -> void:
 	if obj.has_method("on_despawn"):
 		obj.on_despawn()
 
-	obj.process_mode = Node.PROCESS_MODE_DISABLED
 	obj.hide()
 	objects[available] = obj
 	available += 1
+	# Desativar um corpo/área dentro de um callback de física (ex.: body_entered)
+	# não é permitido, então o PROCESS_MODE_DISABLED é aplicado no fim do frame.
+	_disable_if_pooled.call_deferred(obj)
+
+
+func _disable_if_pooled(obj: Node3D) -> void:
+	# Só desativa se o objeto ainda está na pool: ele pode ter sido
+	# reutilizado por get_from_pool() no mesmo frame.
+	for i in range(available):
+		if objects[i] == obj:
+			obj.process_mode = Node.PROCESS_MODE_DISABLED
+			return

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cy18n4pwobbrr" path="res://camera_3d.gd" id="1_3falg"]
 [ext_resource type="Script" uid="uid://dirup40o4qvkd" path="res://scripts/player_body.gd" id="2_0oxua"]
-[ext_resource type="ArrayMesh" uid="uid://uruada7qirbv" path="res://assets/ships/Spaceship5.obj" id="2_vphkv"]
+[ext_resource type="ArrayMesh" uid="uid://b1muhyqtitb1r" path="res://assets/ships/Spaceship3.obj" id="3_idp03"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_8dsku"]
 size = Vector3(9, 3, 4)
@@ -24,4 +24,4 @@ shape = SubResource("BoxShape3D_8dsku")
 
 [node name="ShipMesh" type="MeshInstance3D" parent="PlayerBody" unique_id=2119160385]
 transform = Transform3D(-0.7, 0, -6.119594e-08, 0, 0.7, 0, 6.119594e-08, 0, -0.7, 0, 0, 0)
-mesh = ExtResource("2_vphkv")
+mesh = ExtResource("3_idp03")

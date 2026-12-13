@@ -9,24 +9,44 @@
 [ext_resource type="PackedScene" path="res://scenes/enemy_bullet.tscn" id="8_enemy_bullet_scene"]
 [ext_resource type="PackedScene" uid="uid://djk4ib83ckixr" path="res://scenes/player_rig.tscn" id="9_85g3d"]
 [ext_resource type="PackedScene" path="res://scenes/enemy_spawner.tscn" id="9_enemy_spawner"]
+[ext_resource type="Shader" uid="uid://d3bifsae0r6ql" path="res://shaders/starry_sky.gdshader" id="10_starry_sky"]
 
-[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_main"]
-sky_top_color = Color(0.24, 0.5, 0.85, 1)
-sky_horizon_color = Color(0.68, 0.8, 0.92, 1)
-ground_bottom_color = Color(0.16, 0.28, 0.14, 1)
-ground_horizon_color = Color(0.68, 0.8, 0.92, 1)
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_starry_sky"]
+shader = ExtResource("10_starry_sky")
+shader_parameter/sky_top_color = Color(0.004, 0.007, 0.022, 1)
+shader_parameter/sky_horizon_color = Color(0.025, 0.04, 0.09, 1)
+shader_parameter/ground_color = Color(0.01, 0.012, 0.02, 1)
+shader_parameter/horizon_blend = 0.3
+shader_parameter/star_density = 0.03
+shader_parameter/star_brightness = 2.5
+shader_parameter/star_scale = 120.0
+shader_parameter/twinkle_speed = 2.0
+shader_parameter/twinkle_amount = 0.45
+shader_parameter/milky_way_color = Color(0.22, 0.2, 0.38, 1)
+shader_parameter/milky_way_strength = 0.25
+shader_parameter/milky_way_axis = Vector3(0.35, 0.55, 0.75)
+shader_parameter/moon_direction = Vector3(0.35, 0.3, -1)
+shader_parameter/moon_color = Color(0.95, 0.93, 0.86, 1)
+shader_parameter/moon_brightness = 2.0
+shader_parameter/moon_size = 0.04
+shader_parameter/moon_glow = 0.5
 
 [sub_resource type="Sky" id="Sky_main"]
-sky_material = SubResource("ProceduralSkyMaterial_main")
+sky_material = SubResource("ShaderMaterial_starry_sky")
+radiance_size = 1
 
 [sub_resource type="Environment" id="Environment_main"]
 background_mode = 2
 sky = SubResource("Sky_main")
-ambient_light_source = 3
+ambient_light_source = 2
+ambient_light_color = Color(0.14, 0.17, 0.3, 1)
+glow_enabled = true
+glow_intensity = 0.6
 fog_enabled = true
 fog_mode = 1
-fog_light_color = Color(0.68, 0.8, 0.92, 1)
+fog_light_color = Color(0.025, 0.04, 0.09, 1)
 fog_density = 1.0
+fog_sky_affect = 0.0
 fog_depth_begin = 105.0
 fog_depth_end = 195.0
 
@@ -37,7 +57,8 @@ environment = SubResource("Environment_main")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1459451472]
 transform = Transform3D(0.8660254, -0.35355338, 0.35355338, 0, 0.70710677, 0.70710677, -0.5, -0.6123724, 0.6123724, 0, 40, 0)
-light_energy = 1.15
+light_color = Color(0.62, 0.7, 0.95, 1)
+light_energy = 0.55
 shadow_enabled = true
 directional_shadow_max_distance = 160.0
 

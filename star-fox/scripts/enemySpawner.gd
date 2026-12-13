@@ -12,8 +12,8 @@ signal score_changed(total_score: int)
 @export var spawn_area_x: float = 18.0 
 @export var min_spawn_y: float = 10.0  
 @export var max_spawn_y: float = 22.0  
-@export var combat_distance_z: float = 40.0 
-@export var entry_offset_z: float = 35.0    
+@export var combat_distance_z: float = 50.0 
+@export var entry_offset_z: float = 55.0    
 @export var player_forward_speed: float = 0.0 
 @export var despawn_behind_distance: float = 15.0
 

@@ -2,6 +2,11 @@
 
 [ext_resource type="Script" path="res://scripts/world/destructible_tree.gd" id="1_tree"]
 
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_trunk"]
+friction = 1.0
+rough = true
+bounce = 0.0
+
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_body"]
 height = 8.0
 radius = 0.85
@@ -11,8 +16,10 @@ height = 9.0
 radius = 2.0
 
 [node name="DestructibleTree" type="RigidBody3D"]
-collision_mask = 17
-mass = 2.0
+collision_mask = 16
+mass = 60.0
+physics_material_override = SubResource("PhysicsMaterial_trunk")
+angular_damp = 0.2
 freeze = true
 freeze_mode = 1
 script = ExtResource("1_tree")
