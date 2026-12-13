@@ -128,7 +128,7 @@ func _apply_fall_forces(push: Vector3, torque_axis: Vector3) -> void:
 
 
 func _on_hitbox_area_entered(area: Area3D) -> void:
-	if is_falling:
+	if is_falling or not area.visible:
 		return
 
 	if area.is_in_group("player_bullet"):

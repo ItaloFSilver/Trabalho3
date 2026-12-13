@@ -15,7 +15,7 @@ size = Vector3(4.179764, 1.5059814, 2.4311523)
 
 [node name="Enemy" type="CharacterBody3D" unique_id=1591749592]
 collision_layer = 4
-collision_mask = 3
+collision_mask = 11
 script = ExtResource("1_md0e3")
 
 [node name="NaveMesh" type="MeshInstance3D" parent="." unique_id=818467730]
@@ -27,7 +27,7 @@ shape = SubResource("CapsuleShape3D_m3wds")
 
 [node name="Hitbox" type="Area3D" parent="." unique_id=433202469]
 collision_layer = 4
-collision_mask = 16
+collision_mask = 26
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Hitbox" unique_id=1455670096]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.023803711, 0, 0.9309082)
@@ -39,6 +39,8 @@ shape = SubResource("BoxShape3D_m3wds")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)
 
 [node name="DodgeSensor" type="Area3D" parent="." unique_id=263717674]
+collision_layer = 0
+collision_mask = 16
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="DodgeSensor" unique_id=467337153]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.14435577, 0.25299072, 3.7155762)

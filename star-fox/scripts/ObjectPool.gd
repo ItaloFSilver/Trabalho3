@@ -58,6 +58,7 @@ func return_to_pool(obj: Node3D) -> void:
 	obj.hide()
 	objects[available] = obj
 	available += 1
+	_disable_if_pooled.call_deferred(obj)
 
 func _disable_if_pooled(obj: Node3D) -> void:
 	# Só desativa se o objeto ainda está na pool: ele pode ter sido

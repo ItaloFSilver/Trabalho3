@@ -9,8 +9,8 @@ signal game_won
 signal game_lost
 
 # AJUSTAR: caminhos das cenas (a cena principal é montada pela Pessoa 4).
-const MENU_SCENE := "res://ui/main_menu.tscn"
-const GAME_SCENE := "res://main.tscn"
+const MENU_SCENE := "res://scenes/main_menu.tscn"
+const GAME_SCENE := "res://scenes/main.tscn"
 
 # Regras da partida (mexa aqui para balancear).
 const MAX_HEALTH := 100

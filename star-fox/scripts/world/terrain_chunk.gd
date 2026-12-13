@@ -15,8 +15,8 @@ var _spawned_bushes: Array[Node3D] = []
 
 func _ready() -> void:
 	add_to_group("ground")
-	# Camada 1 (compatível com Enemy) + Camada 5 (Ground)
-	collision_layer = 17
+	# Camada 1 (World)
+	collision_layer = 1
 	collision_mask = 0
 
 	_mesh_instance = MeshInstance3D.new()

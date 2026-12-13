@@ -25,6 +25,9 @@ func _ready() -> void:
 	if target_player and target_player.has_signal("target_locked"):
 		target_player.target_locked.connect(_on_target_locked)
 
+	Game.game_won.connect(hide)
+	Game.game_lost.connect(hide)
+
 
 func _notification(what: int) -> void:
 	# Garante que o cursor volte ao normal se o mouse sair da aba/janela do jogo
@@ -32,6 +35,8 @@ func _notification(what: int) -> void:
 		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 		hide()
 	elif what == NOTIFICATION_WM_MOUSE_ENTER:
+		if Game.finished or get_tree().paused:
+			return
 		Input.set_mouse_mode(Input.MOUSE_MODE_HIDDEN)
 		show()
 

@@ -12,6 +12,7 @@
 [ext_resource type="Shader" uid="uid://d3bifsae0r6ql" path="res://shaders/starry_sky.gdshader" id="10_starry_sky"]
 [ext_resource type="Script" uid="uid://bhfrqh2cv0e8u" path="res://scenes/crosshair.gd" id="11_ya4ey"]
 [ext_resource type="PackedScene" uid="uid://bku6be1hfm06m" path="res://scenes/player_bullet.tscn" id="12_eb6dy"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="13_hud_scene"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_starry_sky"]
 shader = ExtResource("10_starry_sky")
@@ -64,8 +65,9 @@ light_energy = 0.55
 shadow_enabled = true
 directional_shadow_max_distance = 160.0
 
-[node name="WorldManager" type="Node3D" parent="." unique_id=463508908 node_paths=PackedStringArray("tree_pool", "rock_pool", "bush_pool")]
+[node name="WorldManager" type="Node3D" parent="." unique_id=463508908 node_paths=PackedStringArray("follow_target", "tree_pool", "rock_pool", "bush_pool")]
 script = ExtResource("1_world_mgr")
+follow_target = NodePath("../PlayerRig")
 tree_pool = NodePath("TreePool")
 rock_pool = NodePath("RockPool")
 bush_pool = NodePath("BushPool")
@@ -99,13 +101,16 @@ pool_size = 40
 enemy_pool = NodePath("../EnemyPool")
 enemy_bullet_pool = NodePath("../EnemyBulletPool")
 player = NodePath("../PlayerRig")
-player_forward_speed = 24.0
+player_forward_speed = 30.0
 
 [node name="PlayerRig" parent="." unique_id=991505389 instance=ExtResource("9_85g3d")]
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=167361409]
+[node name="HUD" parent="." node_paths=PackedStringArray("spawner") instance=ExtResource("13_hud_scene")]
+spawner = NodePath("../EnemySpawner")
 
-[node name="Crosshair" type="Control" parent="HUD" unique_id=1645148416 node_paths=PackedStringArray("player")]
+[node name="CrosshairLayer" type="CanvasLayer" parent="." unique_id=167361409]
+
+[node name="Crosshair" type="Control" parent="CrosshairLayer" unique_id=1645148416 node_paths=PackedStringArray("player")]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 40.0

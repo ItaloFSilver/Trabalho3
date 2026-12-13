@@ -74,6 +74,8 @@ func on_despawn() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if not is_inside_tree() or not visible or body_collision.disabled:
+		return
 
 	if current_state != State.MORRER:
 		_face_player(delta)
@@ -86,8 +88,7 @@ func _physics_process(delta: float) -> void:
 		State.MORRER:
 			_process_die(delta)
 
-
-	if process_mode == Node.PROCESS_MODE_DISABLED:
+	if not visible or process_mode == Node.PROCESS_MODE_DISABLED:
 		return
 
 	move_and_slide()
@@ -102,7 +103,7 @@ func _process_enter(delta: float) -> void:
 
 	var dir := (target_position - global_position)
 	if dir.length() > 1.5:
-		velocity = dir.normalized() * enter_speed
+		velocity = dir.normalized() * enter_speed + Vector3(0.0, 0.0, -forward_speed)
 	else:
 		velocity = Vector3(0.0, 0.0, -forward_speed)
 		current_state = State.ATIRAR
@@ -152,7 +153,7 @@ func _on_dodge_sensor_area_exited(area: Area3D) -> void:
 # --- COLISÕES, DANO E PONTOS ---
 
 func _on_hitbox_area_entered(area: Area3D) -> void:
-	if current_state == State.MORRER:
+	if current_state == State.MORRER or not area.visible:
 		return
 
 	if area.is_in_group("player_bullet"):

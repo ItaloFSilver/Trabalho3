@@ -3,10 +3,10 @@ extends Node
 ## Registrar em Globais (Autoload) com o nome "Sfx".
 
 const SOUNDS := {
-	"shoot": "res://audio/shoot.wav",
-	"explosion": "res://audio/explosion.wav",
-	"damage": "res://audio/damage.wav",
-	"click": "res://audio/click.wav",
+	"shoot": "res://assets/audio/shoot.wav",
+	"explosion": "res://assets/audio/explosion.wav",
+	"damage": "res://assets/audio/damage.wav",
+	"click": "res://assets/audio/click.wav",
 }
 # Volume de cada som (dB) para equilibrar a mixagem.
 const VOLUME_DB := {

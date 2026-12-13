@@ -22,7 +22,7 @@ func _ready() -> void:
 
 func on_spawn() -> void:
 	_age = 0.0
-	collision_shape.set_deferred("disabled", false)
+	collision_shape.disabled = false
 
 
 func on_despawn() -> void:
@@ -48,12 +48,15 @@ func _on_body_entered(body: Node3D) -> void:
 
 
 func _on_area_entered(area: Area3D) -> void:
-	if area.is_in_group("player") or area.is_in_group("player_bullet"):
+	if area.is_in_group("player") or area.is_in_group("player_bullet") or area.name == "DodgeSensor":
 		return
 	_handle_hit(area)
 
 
 func _handle_hit(target: Node) -> void:
+	if not visible:
+		return
+
 	var hit_impulse := -global_transform.basis.z * impact_force
 	
 	# Se acertou uma Area3D (ex: Hitbox do Enemy ou obstacle_hitbox), verifica o pai também
@@ -68,9 +71,10 @@ func _handle_hit(target: Node) -> void:
 	elif parent and parent.has_method("topple"):
 		parent.topple(hit_impulse)
 		
-	# Só aplica take_damage se não for a Hitbox do Enemy (que já dá dano no próprio Enemy.gd)
-	if target.has_method("take_damage") and not target.is_in_group("enemy"):
+	if target.has_method("take_damage"):
 		target.take_damage(damage)
+	elif parent and parent.has_method("take_damage"):
+		parent.take_damage(damage)
 		
 	if (
 		target.is_in_group("enemy")
