@@ -7,10 +7,10 @@ const SUBTITLE := "Derrote os inimigos e sobreviva!"
 # Mantenha igual ao CREDITS.md. Preencha os nomes e os assets que o grupo usar.
 const CREDITS_TEXT := """Projeto de jogo 3D em Godot 4 (trabalho em grupo)
 
-Pessoa 1 - Nave e câmera: [nome]
-Pessoa 2 - Inimigos e colisão: [nome]
-Pessoa 3 - Tela inicial, HUD, objetivo e áudio: [nome]
-Pessoa 4 - Cenário, integração e build: [nome]
+Pessoa 1 - Nave e câmera: Arthur 
+Pessoa 2 - Inimigos e colisão: Ítalo 
+Pessoa 3 - Tela inicial, HUD, objetivo e áudio: Nina
+Pessoa 4 - Cenário, integração e build: Gustavo Bersan
 
 Engine: Godot Engine (licença MIT) - godotengine.org
 Sons (tiro, explosão, dano, clique): gerados com tools/gen_sounds.py pelo grupo (uso livre).

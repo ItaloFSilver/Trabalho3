@@ -142,7 +142,7 @@ func _handle_barrel_roll(delta: float) -> void:
 
 
 func _handle_aiming(delta: float) -> void:
-	var mouse_pos := get_viewport().get_mouse_position()
+	var mouse_pos := AimInput.get_screen_pos(get_viewport())
 	var ray_origin := camera.project_ray_origin(mouse_pos)
 	var ray_dir := camera.project_ray_normal(mouse_pos)
 	
@@ -246,7 +246,7 @@ func _update_thruster_vfx(delta: float) -> void:
 
 func _update_camera(delta: float) -> void:
 	var viewport_size := get_viewport().get_visible_rect().size
-	var normalized_mouse := (get_viewport().get_mouse_position() / viewport_size) * 2.0 - Vector2.ONE
+	var normalized_mouse := (AimInput.get_screen_pos(get_viewport()) / viewport_size) * 2.0 - Vector2.ONE
 	
 	var target_cam_pos := Vector3(
 		(position.x * 0.45) + (normalized_mouse.x * 2.5),

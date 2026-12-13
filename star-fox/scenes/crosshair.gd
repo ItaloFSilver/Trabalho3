@@ -30,6 +30,8 @@ func _ready() -> void:
 
 
 func _notification(what: int) -> void:
+	if AimInput.use_virtual:
+		return
 	# Garante que o cursor volte ao normal se o mouse sair da aba/janela do jogo
 	if what == NOTIFICATION_WM_MOUSE_EXIT:
 		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
@@ -42,7 +44,7 @@ func _notification(what: int) -> void:
 
 
 func _process(delta: float) -> void:
-	global_position = get_viewport().get_mouse_position()
+	global_position = AimInput.get_screen_pos(get_viewport())
 	
 	var target_col := locked_color if _is_locked else normal_color
 	_current_color = _current_color.lerp(target_col, 15.0 * delta)

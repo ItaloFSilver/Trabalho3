@@ -13,6 +13,7 @@
 [ext_resource type="Script" uid="uid://bhfrqh2cv0e8u" path="res://scenes/crosshair.gd" id="11_ya4ey"]
 [ext_resource type="PackedScene" uid="uid://bku6be1hfm06m" path="res://scenes/player_bullet.tscn" id="12_eb6dy"]
 [ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="13_hud_scene"]
+[ext_resource type="Script" path="res://scripts/touch_controls.gd" id="14_touch"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_starry_sky"]
 shader = ExtResource("10_starry_sky")
@@ -107,6 +108,9 @@ player_forward_speed = 30.0
 
 [node name="HUD" parent="." node_paths=PackedStringArray("spawner") instance=ExtResource("13_hud_scene")]
 spawner = NodePath("../EnemySpawner")
+
+[node name="TouchControls" type="CanvasLayer" parent="."]
+script = ExtResource("14_touch")
 
 [node name="CrosshairLayer" type="CanvasLayer" parent="." unique_id=167361409]
 
