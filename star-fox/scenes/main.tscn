@@ -2,14 +2,16 @@
 
 [ext_resource type="Script" uid="uid://ci6x522br11g7" path="res://scripts/world/world_manager.gd" id="1_world_mgr"]
 [ext_resource type="Script" uid="uid://c6smnbwhxymhq" path="res://scripts/ObjectPool.gd" id="2_pool"]
-[ext_resource type="PackedScene" path="res://scenes/world/destructible_tree.tscn" id="3_tree_scene"]
-[ext_resource type="PackedScene" path="res://scenes/world/rock_prop.tscn" id="4_rock_scene"]
-[ext_resource type="PackedScene" path="res://scenes/world/bush_prop.tscn" id="6_bush_scene"]
+[ext_resource type="PackedScene" uid="uid://e3tlfddu8a8b" path="res://scenes/world/destructible_tree.tscn" id="3_tree_scene"]
+[ext_resource type="PackedScene" uid="uid://cvblnrosx1yye" path="res://scenes/world/rock_prop.tscn" id="4_rock_scene"]
+[ext_resource type="PackedScene" uid="uid://ch7duphlcmda1" path="res://scenes/world/bush_prop.tscn" id="6_bush_scene"]
 [ext_resource type="PackedScene" uid="uid://b8ra0wgrgyq77" path="res://scenes/enemy.tscn" id="7_enemy_scene"]
-[ext_resource type="PackedScene" path="res://scenes/enemy_bullet.tscn" id="8_enemy_bullet_scene"]
+[ext_resource type="PackedScene" uid="uid://dhmbsvcodjcdm" path="res://scenes/enemy_bullet.tscn" id="8_enemy_bullet_scene"]
 [ext_resource type="PackedScene" uid="uid://djk4ib83ckixr" path="res://scenes/player_rig.tscn" id="9_85g3d"]
 [ext_resource type="PackedScene" path="res://scenes/enemy_spawner.tscn" id="9_enemy_spawner"]
 [ext_resource type="Shader" uid="uid://d3bifsae0r6ql" path="res://shaders/starry_sky.gdshader" id="10_starry_sky"]
+[ext_resource type="Script" uid="uid://bhfrqh2cv0e8u" path="res://scenes/crosshair.gd" id="11_ya4ey"]
+[ext_resource type="PackedScene" uid="uid://bku6be1hfm06m" path="res://scenes/player_bullet.tscn" id="12_eb6dy"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_starry_sky"]
 shader = ExtResource("10_starry_sky")
@@ -100,3 +102,19 @@ player = NodePath("../PlayerRig")
 player_forward_speed = 24.0
 
 [node name="PlayerRig" parent="." unique_id=991505389 instance=ExtResource("9_85g3d")]
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=167361409]
+
+[node name="Crosshair" type="Control" parent="HUD" unique_id=1645148416 node_paths=PackedStringArray("player")]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("11_ya4ey")
+player = NodePath("../../PlayerRig")
+
+[node name="PlayerBulletPool" type="Node" parent="." unique_id=1722614646]
+script = ExtResource("2_pool")
+object_scene = ExtResource("12_eb6dy")
+pool_size = 40
+metadata/_custom_type_script = "uid://c6smnbwhxymhq"

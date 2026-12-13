@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dhmbsvcodjcdm"]
 
-[ext_resource type="Script" path="res://scripts/enemy_bullet.gd" id="1_bullet"]
+[ext_resource type="Script" uid="uid://djfer03aoklx4" path="res://scripts/enemy_bullet.gd" id="1_bullet"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_enemy_laser"]
 albedo_color = Color(1, 0.28, 0.12, 1)
@@ -16,14 +16,14 @@ height = 1.8
 [sub_resource type="SphereShape3D" id="SphereShape3D_enemy_laser"]
 radius = 0.45
 
-[node name="EnemyBullet" type="Area3D"]
-collision_layer = 8
-collision_mask = 17
+[node name="EnemyBullet" type="Area3D" unique_id=465921303]
+collision_layer = 32
+collision_mask = 11
 script = ExtResource("1_bullet")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=496467359]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
 mesh = SubResource("CapsuleMesh_enemy_laser")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1578469860]
 shape = SubResource("SphereShape3D_enemy_laser")

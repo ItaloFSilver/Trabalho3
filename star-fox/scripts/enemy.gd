@@ -111,10 +111,12 @@ func _process_enter(delta: float) -> void:
 
 
 func _process_shoot(delta: float) -> void:
-	velocity.x = lerpf(velocity.x, dodge_direction.x * dodge_speed, 5.0 * delta)
+	var t := Time.get_ticks_msec() * 0.002
+	var sway_x := cos(t) * dodge_speed * 0.6
+	var hover_y := sin(t * 1.7) * 3.0
 
-	var hover_y := sin(Time.get_ticks_msec() * 0.004) * 2.0
-	velocity.y = lerpf(velocity.y, (dodge_direction.y * dodge_speed) + hover_y, 5.0 * delta)
+	velocity.x = lerpf(velocity.x, (dodge_direction.x * dodge_speed) + sway_x, 4.0 * delta)
+	velocity.y = lerpf(velocity.y, (dodge_direction.y * dodge_speed) + hover_y, 4.0 * delta)
 	velocity.z = -forward_speed
 
 
