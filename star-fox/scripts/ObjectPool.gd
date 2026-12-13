@@ -2,7 +2,7 @@ class_name ObjectPool
 extends Node
 
 @export var object_scene: PackedScene
-@export var pool_size: int = 10
+@export var pool_size: int = 1
 
 var objects: Array[Node3D] = []
 var available: int = 0

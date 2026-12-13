@@ -28,22 +28,32 @@ var _back_button: Button
 func _ready() -> void:
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	resized.connect(queue_redraw)
+	_build_background()
 	_build_menu()
 	_build_credits()
 	_show_menu()
 
 
 # Fundo escuro com estrelas fixas (sempre as mesmas, por causa da seed).
-func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.03, 0.09))
+func _build_background() -> void:
+	var bg := ColorRect.new()
+	bg.color = Color(0.02, 0.03, 0.09)
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bg)
+
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 42
+	var area := get_viewport_rect().size
 	for i in 120:
-		var pos := Vector2(rng.randf() * size.x, rng.randf() * size.y)
-		var brightness := rng.randf_range(0.3, 1.0)
-		var radius := rng.randf_range(0.8, 2.0)
-		draw_circle(pos, radius, Color(brightness, brightness, 1.0, brightness))
+		var star := ColorRect.new()
+		var s := rng.randf_range(1.5, 3.0)
+		var b := rng.randf_range(0.3, 1.0)
+		star.color = Color(b, b, 1.0, b)
+		star.size = Vector2(s, s)
+		star.position = Vector2(rng.randf() * area.x, rng.randf() * area.y)
+		star.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bg.add_child(star)
 
 
 func _build_menu() -> void:
