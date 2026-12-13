@@ -1,6 +1,10 @@
 class_name WorldManager
 extends Node3D
 
+@export_group("Performance")
+## Reduz sombras, bloom, subdivisão do terreno, distância de visão e densidade de vegetação para máquinas mais fracas.
+@export var lite_mode: bool = true
+
 @export_group("Referências")
 @export var follow_target: Node3D
 @export var tree_pool: ObjectPool
@@ -35,14 +39,69 @@ var _chunks: Array[TerrainChunk] = []
 var _active_center_index: int = 999999
 
 
+func _enter_tree() -> void:
+	if not lite_mode:
+		return
+
+	var tp := get_node_or_null("TreePool") as ObjectPool
+	if tp:
+		tp.pool_size = mini(tp.pool_size, 42)
+	var bp := get_node_or_null("BushPool") as ObjectPool
+	if bp:
+		bp.pool_size = mini(bp.pool_size, 36)
+	var rp := get_node_or_null("RockPool") as ObjectPool
+	if rp:
+		rp.pool_size = mini(rp.pool_size, 14)
+
+
 func _ready() -> void:
 	if not follow_target and get_parent():
 		follow_target = get_parent().get_node_or_null("PlayerRig")
+
+	if lite_mode:
+		_apply_lite_mode_overrides()
+	else:
+		DestructibleTree.set_lite_mode(false)
 	
 	_setup_noise()
 	_setup_terrain_material()
 	_create_chunk_pool()
 	_update_chunks(true)
+
+
+func _apply_lite_mode_overrides() -> void:
+	chunks_ahead = mini(chunks_ahead, 3)
+	subdiv_x = mini(subdiv_x, 16)
+	subdiv_z = mini(subdiv_z, 6)
+	trees_per_chunk = mini(trees_per_chunk, 7)
+	bushes_per_chunk = mini(bushes_per_chunk, 6)
+	rocks_per_chunk = mini(rocks_per_chunk, 2)
+	DestructibleTree.set_lite_mode(true)
+
+	var parent := get_parent()
+	if parent:
+		var sun := parent.get_node_or_null("DirectionalLight3D") as DirectionalLight3D
+		if sun:
+			sun.shadow_enabled = false
+
+		var world_env := parent.get_node_or_null("WorldEnvironment") as WorldEnvironment
+		if world_env and world_env.environment:
+			var env := world_env.environment.duplicate() as Environment
+			env.glow_enabled = false
+			env.fog_depth_begin = 75.0
+			env.fog_depth_end = 145.0
+			world_env.environment = env
+
+	if follow_target:
+		var cam := follow_target.get_node_or_null("Camera3D") as Camera3D
+		if cam:
+			cam.far = 152.0
+		var engine_light := follow_target.get_node_or_null("PlayerBody/ShipMesh/Thruster/EngineLight") as Node3D
+		if engine_light:
+			engine_light.visible = false
+		var particles := follow_target.get_node_or_null("PlayerBody/ShipMesh/Thruster/ThrusterParticles") as GPUParticles3D
+		if particles:
+			particles.amount = 12
 
 
 func _process(_delta: float) -> void:
@@ -101,20 +160,20 @@ func _setup_terrain_material() -> void:
 	albedo_tex.noise = grass_noise
 	albedo_tex.color_ramp = detail_gradient
 
-	var normal_tex := NoiseTexture2D.new()
-	normal_tex.width = 256
-	normal_tex.height = 256
-	normal_tex.seamless = true
-	normal_tex.as_normal_map = true
-	normal_tex.bump_strength = 3.5
-	normal_tex.noise = grass_noise
-
 	_terrain_material = StandardMaterial3D.new()
 	_terrain_material.vertex_color_use_as_albedo = true
 	_terrain_material.albedo_texture = albedo_tex
-	_terrain_material.normal_enabled = true
-	_terrain_material.normal_texture = normal_tex
-	_terrain_material.normal_scale = 0.45
+	if not lite_mode:
+		var normal_tex := NoiseTexture2D.new()
+		normal_tex.width = 256
+		normal_tex.height = 256
+		normal_tex.seamless = true
+		normal_tex.as_normal_map = true
+		normal_tex.bump_strength = 3.5
+		normal_tex.noise = grass_noise
+		_terrain_material.normal_enabled = true
+		_terrain_material.normal_texture = normal_tex
+		_terrain_material.normal_scale = 0.45
 	_terrain_material.roughness = 0.92
 
 

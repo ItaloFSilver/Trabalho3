@@ -210,6 +210,14 @@ func _apply_materials(mesh: Mesh) -> void:
 			mesh_instance.set_surface_override_material(surface_idx, _leaves_material)
 
 
+static func set_lite_mode(enabled: bool) -> void:
+	_ensure_shared_resources()
+	if _bark_material:
+		_bark_material.normal_enabled = (not enabled) and (_bark_material.normal_texture != null)
+	if _dead_bark_material:
+		_dead_bark_material.normal_enabled = (not enabled) and (_dead_bark_material.normal_texture != null)
+
+
 static func _ensure_shared_resources() -> void:
 	if _cached_meshes.is_empty():
 		for path in TREE_PATHS:
