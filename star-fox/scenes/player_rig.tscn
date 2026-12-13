@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://djk4ib83ckixr"]
+
+[ext_resource type="Script" uid="uid://cy18n4pwobbrr" path="res://camera_3d.gd" id="1_3falg"]
+[ext_resource type="Script" uid="uid://dirup40o4qvkd" path="res://scripts/player_body.gd" id="2_0oxua"]
+[ext_resource type="ArrayMesh" uid="uid://uruada7qirbv" path="res://assets/ships/Spaceship5.obj" id="2_vphkv"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8dsku"]
+size = Vector3(9, 3, 4)
+
+[node name="PlayerRig" type="Node3D" unique_id=991505389]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, 0)
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1101872264]
+script = ExtResource("1_3falg")
+
+[node name="PlayerBody" type="CharacterBody3D" parent="." unique_id=2035109426]
+script = ExtResource("2_0oxua")
+
+[node name="Hurtbox" type="CollisionShape3D" parent="PlayerBody" unique_id=1790364470]
+transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, 0, 0, 0)
+shape = SubResource("BoxShape3D_8dsku")
+
+[node name="Muzzle" type="Marker3D" parent="PlayerBody" unique_id=438506086]
+
+[node name="ShipMesh" type="MeshInstance3D" parent="PlayerBody" unique_id=2119160385]
+transform = Transform3D(-0.7, 0, -6.119594e-08, 0, 0.7, 0, 6.119594e-08, 0, -0.7, 0, 0, 0)
+mesh = ExtResource("2_vphkv")
