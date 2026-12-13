@@ -20,11 +20,20 @@ enum State { ENTRAR, ATIRAR, MORRER }
 @export_group("Combate")
 @export var bullet_pool: ObjectPool
 
+@export_group("Mira")
+# Quanto o inimigo gira em direção à nave (0 = nada, 1 = olha direto para ela)
+@export_range(0.0, 1.0) var turn_ratio: float = 0.35
+# Suavidade do giro (quanto maior, mais rápido)
+@export var turn_speed: float = 4.0
+# Imprecisão máxima do tiro em graus (0 = mira perfeita)
+@export_range(0.0, 20.0) var aim_spread_degrees: float = 5.0
+
 var current_state: State = State.ENTRAR
 var hp: int
 var target_position: Vector3
 var dodge_direction: Vector2 = Vector2.ZERO
 var pool_ref: ObjectPool
+var _player: Node3D
 
 @onready var hitbox: Area3D = $Hitbox
 @onready var body_collision: CollisionShape3D = $CollisionShape3D
@@ -65,8 +74,9 @@ func on_despawn() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if not is_inside_tree() or not visible or body_collision.disabled:
-		return
+
+	if current_state != State.MORRER:
+		_face_player(delta)
 
 	match current_state:
 		State.ENTRAR:
@@ -76,7 +86,8 @@ func _physics_process(delta: float) -> void:
 		State.MORRER:
 			_process_die(delta)
 
-	if not visible or process_mode == Node.PROCESS_MODE_DISABLED:
+
+	if process_mode == Node.PROCESS_MODE_DISABLED:
 		return
 
 	move_and_slide()
@@ -99,10 +110,12 @@ func _process_enter(delta: float) -> void:
 
 
 func _process_shoot(delta: float) -> void:
-	velocity.x = lerpf(velocity.x, dodge_direction.x * dodge_speed, 5.0 * delta)
+	var t := Time.get_ticks_msec() * 0.002
+	var sway_x := cos(t) * dodge_speed * 0.6
+	var hover_y := sin(t * 1.7) * 3.0
 
-	var hover_y := sin(Time.get_ticks_msec() * 0.004) * 2.0
-	velocity.y = lerpf(velocity.y, (dodge_direction.y * dodge_speed) + hover_y, 5.0 * delta)
+	velocity.x = lerpf(velocity.x, (dodge_direction.x * dodge_speed) + sway_x, 4.0 * delta)
+	velocity.y = lerpf(velocity.y, (dodge_direction.y * dodge_speed) + hover_y, 4.0 * delta)
 	velocity.z = -forward_speed
 
 
@@ -209,8 +222,48 @@ func _on_shoot_timer_timeout() -> void:
 		return
 
 	var bullet := bullet_pool.get_from_pool()
-	if bullet:
+	if not bullet:
+		return
+
+	# O tiro anda no seu +Z; aponta esse eixo para a posição atual da nave
+	var origin := muzzle.global_position
+	var player := _get_player()
+	if player and origin.distance_squared_to(player.global_position) > 0.01:
+		var aim := Basis.looking_at(player.global_position - origin, Vector3.UP, true)
+		bullet.global_transform = Transform3D(aim * _random_spread(), origin)
+	else:
 		bullet.global_transform = muzzle.global_transform
+
+
+# --- MIRA ---
+
+# Desvio aleatório dentro de um cone de aim_spread_degrees em volta da mira
+func _random_spread() -> Basis:
+	var max_angle := deg_to_rad(aim_spread_degrees)
+	var r := max_angle * sqrt(randf())
+	var theta := randf() * TAU
+	return Basis.from_euler(Vector3(r * sin(theta), r * cos(theta), 0.0))
+
+
+func _get_player() -> Node3D:
+	if not is_instance_valid(_player):
+		_player = get_tree().get_first_node_in_group("player") as Node3D
+	return _player
+
+
+# Gira o inimigo de leve na direção da nave (a frente do inimigo é o +Z)
+func _face_player(delta: float) -> void:
+	var target_basis := Basis.IDENTITY
+	var player := _get_player()
+	if player:
+		var to_player := player.global_position - global_position
+		if to_player.length_squared() > 0.01:
+			var full := Basis.looking_at(to_player, Vector3.UP, true)
+			target_basis = Basis.IDENTITY.slerp(full, turn_ratio)
+
+	var from_q := global_basis.get_rotation_quaternion()
+	var to_q := target_basis.get_rotation_quaternion()
+	global_basis = Basis(from_q.slerp(to_q, clampf(turn_speed * delta, 0.0, 1.0)))
 
 
 func _return_to_pool() -> void:

@@ -55,7 +55,14 @@ func return_to_pool(obj: Node3D) -> void:
 	if obj.has_method("on_despawn"):
 		obj.on_despawn()
 
-	obj.process_mode = Node.PROCESS_MODE_DISABLED
 	obj.hide()
 	objects[available] = obj
 	available += 1
+
+func _disable_if_pooled(obj: Node3D) -> void:
+	# Só desativa se o objeto ainda está na pool: ele pode ter sido
+	# reutilizado por get_from_pool() no mesmo frame.
+	for i in range(available):
+		if objects[i] == obj:
+			obj.process_mode = Node.PROCESS_MODE_DISABLED
+			return

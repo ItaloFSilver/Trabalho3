@@ -1,17 +1,17 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cvblnrosx1yye"]
 
-[ext_resource type="Script" path="res://scripts/world/rock_prop.gd" id="1_rock"]
+[ext_resource type="Script" uid="uid://c1duc083jmqk4" path="res://scripts/world/rock_prop.gd" id="1_rock"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_rock"]
 radius = 1.4
 
-[node name="RockProp" type="StaticBody3D"]
-collision_layer = 17
-collision_mask = 0
+[node name="RockProp" type="StaticBody3D" unique_id=1640208046]
+collision_layer = 8
+collision_mask = 3
 script = ExtResource("1_rock")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1217801670]
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1373884193]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
 shape = SubResource("SphereShape3D_rock")
