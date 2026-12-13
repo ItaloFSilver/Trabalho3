@@ -11,6 +11,7 @@ signal target_locked(is_locked: bool)
 @export var forward_speed: float = 30.0
 @export var max_bounds: Vector2 = Vector2(18.0, 10.0) # Limites da tela (X, Y)
 @export var tilt_angle: float = 35.0 # Inclinação máxima nas curvas (graus)
+@export var barrel_roll_cooldown: float = 0.85 # Tempo de recarga entre barrel-rolls (segundos)
 @export var ground_push_speed: float = 12.0 # Velocidade máxima com que o terreno empurra a nave para cima
 @export var ground_push_accel: float = 30.0 # Quão rápido o empurrão cresce (subida gradual)
 
@@ -32,13 +33,17 @@ signal target_locked(is_locked: bool)
 @onready var camera: Camera3D = rig.get_node("Camera3D")
 @onready var ship_mesh: Node3D = $ShipMesh
 @onready var muzzle: Marker3D = $Muzzle
+@onready var flame_cone: MeshInstance3D = get_node_or_null("ShipMesh/Thruster/FlameCone")
+@onready var engine_light: OmniLight3D = get_node_or_null("ShipMesh/Thruster/EngineLight")
 
 # --- VARIÁVEIS INTERNAS ---
 var fire_timer: float = 0.0
+var _flame_scale: float = 1.0
 
 var is_barrel_rolling: bool = false
 var roll_direction: int = 1
 var current_roll_angle: float = 0.0
+var _roll_cooldown_timer: float = 0.0
 var aim_target_3d: Vector3 = Vector3.ZERO
 var ground_push: float = 0.0
 var _was_locked: bool = false
@@ -46,7 +51,6 @@ var _was_locked: bool = false
 
 func _ready() -> void:
 	add_to_group("player")
-	collision_mask = 16
 	
 	if not bullet_pool:
 		bullet_pool = rig.get_parent().get_node_or_null("PlayerBulletPool") as ObjectPool
@@ -60,11 +64,16 @@ func _physics_process(delta: float) -> void:
 	_handle_aiming(delta)
 	_handle_barrel_roll(delta)
 	_handle_shooting(delta)
+	_update_thruster_vfx(delta)
 	_update_camera(delta)
 
 
 func take_damage(amount: int) -> void:
 	took_damage.emit(amount)
+
+
+func is_deflecting_bullets() -> bool:
+	return is_barrel_rolling
 
 
 func _handle_movement(delta: float) -> void:
@@ -103,7 +112,10 @@ func _handle_movement(delta: float) -> void:
 
 
 func _handle_barrel_roll(delta: float) -> void:
-	if Input.is_action_just_pressed("barrel_roll") and not is_barrel_rolling:
+	if not is_barrel_rolling and _roll_cooldown_timer > 0.0:
+		_roll_cooldown_timer = maxf(_roll_cooldown_timer - delta, 0.0)
+
+	if Input.is_action_just_pressed("barrel_roll") and not is_barrel_rolling and _roll_cooldown_timer <= 0.0:
 		is_barrel_rolling = true
 		var dir := Input.get_axis("move_left", "move_right")
 		roll_direction = -1 if dir > 0 else 1
@@ -118,6 +130,7 @@ func _handle_barrel_roll(delta: float) -> void:
 		if current_roll_angle >= 360.0:
 			is_barrel_rolling = false
 			ship_mesh.rotation.z = 0.0
+			_roll_cooldown_timer = barrel_roll_cooldown
 
 
 func _handle_aiming(delta: float) -> void:
@@ -197,6 +210,7 @@ func _fire_bullet() -> void:
 	if not bullet:
 		return
 		
+	Sfx.play("shoot")
 	var origin := muzzle.global_position
 	var safe_target := aim_target_3d
 	
@@ -205,6 +219,21 @@ func _fire_bullet() -> void:
 		
 	bullet.global_position = origin
 	bullet.look_at(safe_target, Vector3.UP)
+
+
+func _update_thruster_vfx(delta: float) -> void:
+	var input_strength := Input.get_vector("move_left", "move_right", "move_down", "move_up").length()
+	var target_flame := 1.0 + input_strength * 0.30 + (0.45 if is_barrel_rolling else 0.0)
+	_flame_scale = lerpf(_flame_scale, target_flame, 10.0 * delta)
+
+	if flame_cone and flame_cone.mesh:
+		var mat := flame_cone.mesh.surface_get_material(0) as ShaderMaterial
+		if mat:
+			mat.set_shader_parameter("flame_length_scale", _flame_scale)
+
+	if engine_light:
+		var flicker := sin(Time.get_ticks_msec() * 0.045) * 0.18
+		engine_light.light_energy = 1.45 * _flame_scale + flicker
 
 
 func _update_camera(delta: float) -> void:

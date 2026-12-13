@@ -62,8 +62,8 @@ func on_spawn() -> void:
 	dodge_direction = Vector2.ZERO
 	current_state = State.ENTRAR
 
-	body_collision.set_deferred("disabled", false)
-	hitbox_collision.set_deferred("disabled", false)
+	body_collision.disabled = false
+	hitbox_collision.disabled = false
 	shoot_timer.stop()
 
 
@@ -74,6 +74,9 @@ func on_despawn() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if not is_inside_tree() or not visible or body_collision.disabled:
+		return
+
 	if current_state != State.MORRER:
 		_face_player(delta)
 
@@ -85,10 +88,7 @@ func _physics_process(delta: float) -> void:
 		State.MORRER:
 			_process_die(delta)
 
-	# Se o inimigo voltou para a pool neste frame (em _process_die), o
-	# PROCESS_MODE_DISABLED já tirou o corpo do espaço físico. Chamar
-	# move_and_slide() agora gera o erro 'Parameter "space" is null'.
-	if process_mode == Node.PROCESS_MODE_DISABLED:
+	if not visible or process_mode == Node.PROCESS_MODE_DISABLED:
 		return
 
 	move_and_slide()
@@ -103,7 +103,7 @@ func _process_enter(delta: float) -> void:
 
 	var dir := (target_position - global_position)
 	if dir.length() > 1.5:
-		velocity = dir.normalized() * enter_speed
+		velocity = dir.normalized() * enter_speed + Vector3(0.0, 0.0, -forward_speed)
 	else:
 		velocity = Vector3(0.0, 0.0, -forward_speed)
 		current_state = State.ATIRAR
@@ -153,7 +153,7 @@ func _on_dodge_sensor_area_exited(area: Area3D) -> void:
 # --- COLISÕES, DANO E PONTOS ---
 
 func _on_hitbox_area_entered(area: Area3D) -> void:
-	if current_state == State.MORRER:
+	if current_state == State.MORRER or not area.visible:
 		return
 
 	if area.is_in_group("player_bullet"):

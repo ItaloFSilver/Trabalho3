@@ -36,7 +36,8 @@ var _active_center_index: int = 999999
 
 
 func _ready() -> void:
-	follow_target = get_parent().get_node("PlayerRig")
+	if not follow_target and get_parent():
+		follow_target = get_parent().get_node_or_null("PlayerRig")
 	
 	_setup_noise()
 	_setup_terrain_material()

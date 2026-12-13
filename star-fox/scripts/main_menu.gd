@@ -13,11 +13,8 @@ Pessoa 3 - Tela inicial, HUD, objetivo e áudio: [nome]
 Pessoa 4 - Cenário, integração e build: [nome]
 
 Engine: Godot Engine (licença MIT) - godotengine.org
-
-Sons (tiro, explosão, dano, clique): gerados por código com
-tools/gen_sounds.py, criados pelo grupo (livres para uso).
-
-Modelos, texturas e outros assets: [adicionar autor, fonte e licença]"""
+Sons (tiro, explosão, dano, clique): gerados com tools/gen_sounds.py pelo grupo (uso livre).
+Modelos 3D e texturas: Quaternius (patreon.com/quaternius) - Licença CC0 1.0 Universal."""
 
 var _menu_box: Control
 var _credits_box: Control
@@ -91,19 +88,27 @@ func _build_credits() -> void:
 	_credits_box = center
 
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 20)
+	box.add_theme_constant_override("separation", 14)
 	center.add_child(box)
 
-	var title := UIKit.make_label("CRÉDITOS", 56, Color(1.0, 0.85, 0.2))
+	var title := UIKit.make_label("CRÉDITOS", 44, Color(1.0, 0.85, 0.2))
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
 
-	var text := UIKit.make_label(CREDITS_TEXT, 22)
-	text.custom_minimum_size = Vector2(760, 0)
-	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(text)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(820, 360)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	box.add_child(scroll)
 
-	_back_button = UIKit.make_button("Voltar", _show_menu)
+	var text := UIKit.make_label(CREDITS_TEXT, 19)
+	text.custom_minimum_size = Vector2(800, 0)
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	scroll.add_child(text)
+
+	_back_button = UIKit.make_button("Voltar", _show_menu, 24)
+	_back_button.custom_minimum_size = Vector2(260, 50)
+	_back_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_child(_back_button)
 
 
