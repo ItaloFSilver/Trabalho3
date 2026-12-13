@@ -35,7 +35,7 @@ func _notification(what: int) -> void:
 		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 		hide()
 	elif what == NOTIFICATION_WM_MOUSE_ENTER:
-		if Game.finished or get_tree().paused:
+		if not is_inside_tree() or Game.finished or get_tree().paused:
 			return
 		Input.set_mouse_mode(Input.MOUSE_MODE_HIDDEN)
 		show()
