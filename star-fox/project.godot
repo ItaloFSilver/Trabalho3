@@ -68,6 +68,15 @@ shoot={
 ]
 }
 
+[layer_names]
+
+3d_physics/layer_1="World"
+3d_physics/layer_2="Player"
+3d_physics/layer_3="Enemy"
+3d_physics/layer_4="Obstacles"
+3d_physics/layer_5="PlayerBullet"
+3d_physics/layer_6="EnemyBullet"
+
 [physics]
 
 3d/physics_engine="Jolt Physics"

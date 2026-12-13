@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://ch7duphlcmda1"]
 
-[ext_resource type="Script" path="res://scripts/world/bush_prop.gd" id="1_bush"]
+[ext_resource type="Script" uid="uid://ctfmqvg55syrf" path="res://scripts/world/bush_prop.gd" id="1_bush"]
 
-[node name="BushProp" type="Node3D"]
+[node name="BushProp" type="Node3D" unique_id=2074192559]
 script = ExtResource("1_bush")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1564674729]

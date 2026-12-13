@@ -1,11 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://e3tlfddu8a8b"]
 
-[ext_resource type="Script" path="res://scripts/world/destructible_tree.gd" id="1_tree"]
+[ext_resource type="Script" uid="uid://cobe24x4g4hv6" path="res://scripts/world/destructible_tree.gd" id="1_tree"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_trunk"]
-friction = 1.0
 rough = true
-bounce = 0.0
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_body"]
 height = 8.0
@@ -15,23 +13,26 @@ radius = 0.85
 height = 9.0
 radius = 2.0
 
-[node name="DestructibleTree" type="RigidBody3D"]
-collision_mask = 16
+[node name="DestructibleTree" type="RigidBody3D" unique_id=706170250]
+collision_layer = 8
+collision_mask = 11
 mass = 60.0
 physics_material_override = SubResource("PhysicsMaterial_trunk")
-angular_damp = 0.2
 freeze = true
 freeze_mode = 1
+angular_damp = 0.2
 script = ExtResource("1_tree")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1982493757]
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1376665555]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
 shape = SubResource("CylinderShape3D_body")
 
-[node name="Hitbox" type="Area3D" parent="."]
+[node name="Hitbox" type="Area3D" parent="." unique_id=1736280234]
+collision_layer = 8
+collision_mask = 48
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Hitbox"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hitbox" unique_id=1468355936]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 0)
 shape = SubResource("CylinderShape3D_hitbox")

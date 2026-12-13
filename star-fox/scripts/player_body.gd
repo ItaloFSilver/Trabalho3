@@ -2,6 +2,8 @@ extends CharacterBody3D
 
 # Emitido a cada batida (árvore, inimigo, tiro inimigo). Use para a vida/HUD.
 signal took_damage(amount: int)
+# Emitido quando a mira passa por cima de um inimigo ou obstáculo destrutível (para o cursor).
+signal target_locked(is_locked: bool)
 
 # --- CONFIGURAÇÕES DE MOVIMENTO ---
 @export_group("Movimento")
@@ -14,11 +16,11 @@ signal took_damage(amount: int)
 
 # --- CONFIGURAÇÕES DE COMBATE & POOL ---
 @export_group("Combate")
-@export var projectile_scene: PackedScene
-@export var max_ammo: int = 25
-@export var fire_rate: float = 0.12
-@export var recharge_delay: float = 0.6 # Tempo após parar de atirar para recarregar
-@export var recharge_rate: float = 12.0 # Tiros recuperados por segundo
+@export var bullet_pool: ObjectPool
+@export var fire_rate: float = 0.25
+@export var bullet_speed: float = 180.0 # Mesma velocidade configurada no PlayerBullet
+@export var lock_radius_px: float = 42.0 # Raio em pixels na tela ao redor do cursor para travar no alvo
+@export var default_aim_distance: float = 95.0 # Distância padrão quando não há alvo travado
 
 # --- CONFIGURAÇÕES DE CÂMERA ---
 @export_group("Câmera")
@@ -32,25 +34,23 @@ signal took_damage(amount: int)
 @onready var muzzle: Marker3D = $Muzzle
 
 # --- VARIÁVEIS INTERNAS ---
-var current_ammo: float = 25.0
 var fire_timer: float = 0.0
-var time_since_last_shot: float = 0.0
-var projectile_pool: Array[Area3D] = []
 
 var is_barrel_rolling: bool = false
 var roll_direction: int = 1
 var current_roll_angle: float = 0.0
 var aim_target_3d: Vector3 = Vector3.ZERO
-var ground_push: float = 0.0 # Empurrão atual do terreno para cima
+var ground_push: float = 0.0
+var _was_locked: bool = false
+
 
 func _ready() -> void:
-	# Árvores, inimigos e tiros inimigos reconhecem a nave por este grupo.
 	add_to_group("player")
-	# A nave colide fisicamente só com o terreno (camada 5, valor 16).
-	# Árvores e inimigos são detectados pelas Hitbox (Area3D) deles, que
-	# derrubam o objeto e chamam take_damage(); a nave passa por eles.
-	# Rochas ficam só na camada 1, então a nave as atravessa.
 	collision_mask = 16
+	
+	if not bullet_pool:
+		bullet_pool = rig.get_parent().get_node_or_null("PlayerBulletPool") as ObjectPool
+
 
 func _physics_process(delta: float) -> void:
 	# 1. Avanço constante do trilho (eixo -Z na Godot)
@@ -59,66 +59,58 @@ func _physics_process(delta: float) -> void:
 	_handle_movement(delta)
 	_handle_aiming(delta)
 	_handle_barrel_roll(delta)
+	_handle_shooting(delta)
 	_update_camera(delta)
+
+
+func take_damage(amount: int) -> void:
+	took_damage.emit(amount)
+
 
 func _handle_movement(delta: float) -> void:
 	var input_dir := Input.get_vector("move_left", "move_right", "move_down", "move_up")
 	
-	# Calcula velocidade desejada no plano XY
 	var target_vel := Vector3(input_dir.x * move_speed, input_dir.y * move_speed, 0.0)
 	velocity = velocity.lerp(target_vel, 10.0 * delta)
 	
 	var z_before := position.z
-	# A nave não desce sozinha: se já está acima do limite (após um morro),
-	# esse passa a ser o teto até o jogador descer.
 	var top_limit := maxf(max_bounds.y, position.y)
 	move_and_slide()
 
-	# Se encostou no terreno, a nave é empurrada para cima em vez de travar
 	var touching_ground := false
 	for i in get_slide_collision_count():
 		var collider := get_slide_collision(i).get_collider() as Node
 		if collider and collider.is_in_group("ground"):
 			touching_ground = true
 			break
-	# O empurrão cresce aos poucos enquanto encosta e some aos poucos depois,
-	# sem mexer na velocidade da nave (evita o quique).
+			
 	var push_target := ground_push_speed if touching_ground else 0.0
 	ground_push = move_toward(ground_push, push_target, ground_push_accel * delta)
 	position.y += ground_push * delta
 
-	# O terreno nunca empurra a nave para trás no trilho
 	position.z = z_before
 
-	# Prende a nave dentro da área visível da câmera (Clamp local)
 	position.x = clamp(position.x, -max_bounds.x, max_bounds.x)
 	position.y = maxf(position.y, -max_bounds.y)
 	if not touching_ground and ground_push <= 0.0:
 		position.y = minf(position.y, top_limit)
 	
-	# Inclinação visual (Banking) baseada na velocidade horizontal e verticalwd
 	if not is_barrel_rolling:
 		var target_z_rot := deg_to_rad(-input_dir.x * tilt_angle)
 		var target_x_rot := deg_to_rad(input_dir.y * (tilt_angle * 0.6))
 		ship_mesh.rotation.z = lerp_angle(ship_mesh.rotation.z, target_z_rot, 4.0 * delta)
 		ship_mesh.rotation.x = lerp_angle(ship_mesh.rotation.x, target_x_rot, 4.0 * delta)
 
-# Chamado por árvores, inimigos e tiros inimigos quando acertam a nave.
-func take_damage(amount: int) -> void:
-	took_damage.emit(amount)
-	# TODO: descontar vida aqui quando o sistema de vida existir.
 
 func _handle_barrel_roll(delta: float) -> void:
 	if Input.is_action_just_pressed("barrel_roll") and not is_barrel_rolling:
 		is_barrel_rolling = true
-		# Gira na direção em que está se movendo, ou para a direita por padrão
 		var dir := Input.get_axis("move_left", "move_right")
 		roll_direction = -1 if dir > 0 else 1
 		current_roll_angle = 0.0
-		# Dica: Aqui você pode ativar uma Area3D de escudo refletor!
 		
 	if is_barrel_rolling:
-		var roll_speed := 1080.0 # Graus por segundo (3 voltas/seg = bem rápido)
+		var roll_speed := 1080.0
 		var step := roll_speed * delta
 		current_roll_angle += step
 		ship_mesh.rotate_z(deg_to_rad(step * roll_direction))
@@ -127,13 +119,56 @@ func _handle_barrel_roll(delta: float) -> void:
 			is_barrel_rolling = false
 			ship_mesh.rotation.z = 0.0
 
+
 func _handle_aiming(delta: float) -> void:
 	var mouse_pos := get_viewport().get_mouse_position()
 	var ray_origin := camera.project_ray_origin(mouse_pos)
 	var ray_dir := camera.project_ray_normal(mouse_pos)
 	
-	aim_target_3d = ray_origin + ray_dir * 100.0
+	# Ponto padrão caso não haja inimigo sob o cursor
+	var exact_target := ray_origin + ray_dir * default_aim_distance
+	if exact_target.z > muzzle.global_position.z - 8.0:
+		exact_target = muzzle.global_position + (-global_transform.basis.z * default_aim_distance)
 	
+	var is_locked := false
+	var best_enemy: Node3D = null
+	var best_dist_px := lock_radius_px
+	
+	# Procura o inimigo mais próximo do cursor na tela (independente de Collision Mask!)
+	for enemy in get_tree().get_nodes_in_group("enemy"):
+		if not is_instance_valid(enemy) or not enemy is Node3D:
+			continue
+		var enemy_node := enemy as Node3D
+		# Ignora inimigos que já passaram da nave ou estão muito perto/atrás
+		if enemy_node.global_position.z > muzzle.global_position.z - 5.0:
+			continue
+		if camera.is_position_behind(enemy_node.global_position):
+			continue
+			
+		var screen_pos := camera.unproject_position(enemy_node.global_position)
+		var dist_px := mouse_pos.distance_to(screen_pos)
+		if dist_px < best_dist_px:
+			best_dist_px = dist_px
+			best_enemy = enemy_node
+	
+	if best_enemy:
+		is_locked = true
+		# Predição de movimento (Lead Target): calcula onde o inimigo estará quando a bala chegar
+		var dist_to_enemy := muzzle.global_position.distance_to(best_enemy.global_position)
+		var time_to_hit := dist_to_enemy / maxf(bullet_speed, 1.0)
+		var enemy_vel := Vector3.ZERO
+		if "velocity" in best_enemy:
+			enemy_vel = best_enemy.velocity
+		exact_target = best_enemy.global_position + (enemy_vel * time_to_hit)
+	
+	# Atualiza aim_target_3d sem atraso de lerp para o tiro ir exatamente onde você clicou
+	aim_target_3d = exact_target
+	
+	if is_locked != _was_locked:
+		_was_locked = is_locked
+		target_locked.emit(is_locked)
+	
+	# Apenas a inclinação visual da nave continua suavizada com slerp
 	var look_point := global_position.lerp(aim_target_3d, 0.18)
 	look_point.z = global_position.z - 20.0
 	
@@ -144,26 +179,51 @@ func _handle_aiming(delta: float) -> void:
 	global_transform.basis = current_rot.slerp(target_rot, 12.0 * delta)
 	scale = current_scale
 
-func _update_camera(delta: float) -> void:
-	# A câmera segue a nave apenas parcialmente (fator 0.45), criando paralaxe e profundidade
-	var target_cam_pos := Vector3(
-		position.x * 0.45,
-		(position.y * 0.45) + camera_height, # Ligeiramente acima da nave
-		position.z + camera_distance # Sempre a mesma distância atrás da nave
-	)
+
+func _handle_shooting(delta: float) -> void:
+	if fire_timer > 0.0:
+		fire_timer -= delta
+		
+	if Input.is_action_pressed("shoot") and fire_timer <= 0.0:
+		_fire_bullet()
+		fire_timer = fire_rate
+
+
+func _fire_bullet() -> void:
+	if not bullet_pool:
+		return
+		
+	var bullet := bullet_pool.get_from_pool() as PlayerBullet
+	if not bullet:
+		return
+		
+	var origin := muzzle.global_position
+	var safe_target := aim_target_3d
 	
-	# Adiciona um leve deslocamento baseado na posição do mouse na tela
+	if safe_target.z > origin.z - 5.0:
+		safe_target = origin + (-global_transform.basis.z * default_aim_distance)
+		
+	bullet.global_position = origin
+	bullet.look_at(safe_target, Vector3.UP)
+
+
+func _update_camera(delta: float) -> void:
 	var viewport_size := get_viewport().get_visible_rect().size
 	var normalized_mouse := (get_viewport().get_mouse_position() / viewport_size) * 2.0 - Vector2.ONE
-	target_cam_pos.x += normalized_mouse.x * 2.5
-	target_cam_pos.y -= normalized_mouse.y * 1.5
+	
+	var target_cam_pos := Vector3(
+		(position.x * 0.45) + (normalized_mouse.x * 2.5),
+		(position.y * 0.45) + camera_height - (normalized_mouse.y * 1.5),
+		position.z + camera_distance
+	)
 	
 	camera.position = camera.position.lerp(target_cam_pos, 6.0 * delta)
-	# O eixo Z não é suavizado: se a nave for empurrada para trás,
-	# a câmera recua junto e mantém exatamente a mesma distância.
 	camera.position.z = target_cam_pos.z
 	
-	# A câmera olha um pouco à frente da nave e acompanha sutilmente a mira
-	var cam_look := rig.to_global(Vector3(position.x * 0.6, position.y * 0.6, position.z - 30.0))
-	cam_look = cam_look.lerp(aim_target_3d, 0.15)
+	# Olha para um ponto fixo à frente sem depender do Raycast (quebra o loop de tremor!)
+	var cam_look := rig.to_global(Vector3(
+		(position.x * 0.6) + (normalized_mouse.x * 4.0),
+		(position.y * 0.6) - (normalized_mouse.y * 2.5),
+		position.z - 30.0
+	))
 	camera.look_at(cam_look, Vector3.UP)
